@@ -12,6 +12,21 @@ from .schema import (
     CreateOrderRequest,
     GetEventRequest,
 )
+from .kalshi_client.resources.markets import (
+    SearchMarketsRequest,
+    GetMarketRequest,
+    GetOrderbookRequest,
+)
+from .kalshi_client.resources.events import (
+    SearchEventsRequest,
+    GetEventRequest as GetEventRequestNew,
+    GetSeriesRequest,
+)
+from .kalshi_client.resources.orders import (
+    CancelOrderRequest,
+    AmendOrderRequest,
+    BatchOrdersRequest,
+)
 from .config import settings
 from functools import wraps
 from typing import Type, Callable, Any
@@ -136,6 +151,93 @@ async def handle_get_settlements(request: dict):
 )
 async def handle_get_event(request: dict):
     return await kalshi_client.get_event(request=GetEventRequest(**request))
+
+
+# ============================================================================
+# Market Discovery Tools
+# ============================================================================
+
+
+@ToolRegistry.register_tool(
+    name="search_markets",
+    description="Search and filter Kalshi markets by various criteria (event, series, status, time ranges)",
+    input_schema=SearchMarketsRequest,
+)
+async def handle_search_markets(request: dict):
+    return await kalshi_client.markets.search(SearchMarketsRequest(**request))
+
+
+@ToolRegistry.register_tool(
+    name="get_market",
+    description="Get detailed information about a specific market by ticker",
+    input_schema=GetMarketRequest,
+)
+async def handle_get_market(request: dict):
+    return await kalshi_client.markets.get(GetMarketRequest(**request))
+
+
+@ToolRegistry.register_tool(
+    name="get_orderbook",
+    description="Get current bid/ask spreads and orderbook depth for a market",
+    input_schema=GetOrderbookRequest,
+)
+async def handle_get_orderbook(request: dict):
+    return await kalshi_client.markets.orderbook(GetOrderbookRequest(**request))
+
+
+# ============================================================================
+# Event/Series Tools
+# ============================================================================
+
+
+@ToolRegistry.register_tool(
+    name="search_events",
+    description="Search for events (collections of related markets) by series or status",
+    input_schema=SearchEventsRequest,
+)
+async def handle_search_events(request: dict):
+    return await kalshi_client.events.search(SearchEventsRequest(**request))
+
+
+@ToolRegistry.register_tool(
+    name="get_series",
+    description="Get information about a market series (category/topic)",
+    input_schema=GetSeriesRequest,
+)
+async def handle_get_series(request: dict):
+    return await kalshi_client.events.get_series(GetSeriesRequest(**request))
+
+
+# ============================================================================
+# Order Management Tools
+# ============================================================================
+
+
+@ToolRegistry.register_tool(
+    name="cancel_order",
+    description="Cancel an existing order by its order ID",
+    input_schema=CancelOrderRequest,
+)
+async def handle_cancel_order(request: dict):
+    return await kalshi_client.orders.cancel(CancelOrderRequest(**request))
+
+
+@ToolRegistry.register_tool(
+    name="amend_order",
+    description="Modify an existing order's price or quantity (atomic cancel + create operation)",
+    input_schema=AmendOrderRequest,
+)
+async def handle_amend_order(request: dict):
+    return await kalshi_client.orders.amend(AmendOrderRequest(**request))
+
+
+@ToolRegistry.register_tool(
+    name="batch_orders",
+    description="Submit multiple orders atomically (all succeed or all fail, max 20 orders)",
+    input_schema=BatchOrdersRequest,
+)
+async def handle_batch_orders(request: dict):
+    return await kalshi_client.orders.batch(BatchOrdersRequest(**request))
 
 
 @server.list_tools()

@@ -103,3 +103,62 @@ class BaseAPIClient:
     async def __aexit__(self, *args):
         if self._client:
             await self._client.aclose()
+
+    async def get(self, endpoint: str, params: dict = None) -> dict:
+        """Make GET request to Kalshi API.
+
+        Args:
+            endpoint: API endpoint path (e.g., "/trade-api/v2/markets")
+            params: Optional query parameters
+
+        Returns:
+            JSON response as dict
+
+        Raises:
+            RuntimeError: If client not initialized
+            httpx.HTTPStatusError: On HTTP error responses
+        """
+        if not self._client:
+            raise RuntimeError("Client not initialized. Use async with context.")
+        response = await self._client.get(endpoint, params=params)
+        response.raise_for_status()
+        return response.json()
+
+    async def post(self, endpoint: str, json: dict = None) -> dict:
+        """Make POST request to Kalshi API.
+
+        Args:
+            endpoint: API endpoint path
+            json: Optional JSON body
+
+        Returns:
+            JSON response as dict
+
+        Raises:
+            RuntimeError: If client not initialized
+            httpx.HTTPStatusError: On HTTP error responses
+        """
+        if not self._client:
+            raise RuntimeError("Client not initialized. Use async with context.")
+        response = await self._client.post(endpoint, json=json)
+        response.raise_for_status()
+        return response.json()
+
+    async def delete(self, endpoint: str) -> dict:
+        """Make DELETE request to Kalshi API.
+
+        Args:
+            endpoint: API endpoint path
+
+        Returns:
+            JSON response as dict
+
+        Raises:
+            RuntimeError: If client not initialized
+            httpx.HTTPStatusError: On HTTP error responses
+        """
+        if not self._client:
+            raise RuntimeError("Client not initialized. Use async with context.")
+        response = await self._client.delete(endpoint)
+        response.raise_for_status()
+        return response.json()

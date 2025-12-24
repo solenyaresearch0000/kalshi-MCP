@@ -10,6 +10,9 @@ from .schemas import (
     CreateOrderRequest,
     GetEventRequest,
 )
+from .resources.markets import MarketResource
+from .resources.events import EventResource
+from .resources.orders import OrderResource
 
 
 class KalshiAPIClient(BaseAPIClient):
@@ -18,6 +21,21 @@ class KalshiAPIClient(BaseAPIClient):
     def __init__(self, **kwargs):
         """Initialize the Kalshi API client with configured credentials"""
         super().__init__(**kwargs)
+
+    @property
+    def markets(self) -> MarketResource:
+        """Access market endpoints."""
+        return MarketResource(self)
+
+    @property
+    def events(self) -> EventResource:
+        """Access event endpoints."""
+        return EventResource(self)
+
+    @property
+    def orders(self) -> OrderResource:
+        """Access order management endpoints."""
+        return OrderResource(self)
 
     async def get_positions(
         self,
